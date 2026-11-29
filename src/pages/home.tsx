@@ -1,30 +1,37 @@
-import { about, achievements, clientLogos, faqs, industries, process_, products, projects, reasons, serviceGroups, techStack, testimonials } from "../content";
+import type { CSSProperties } from "react";
+import { about, achievements, clientLogos, faqs, industries, process_, products, projects, reasons, serviceGroups, services, techStack, testimonials } from "../content";
 import { Form } from "../forms";
+import { Badge, Icon, tone } from "../icons";
 import { A, Facets, Section } from "../ui";
+
+/** Blue, orange, magenta, cyan and violet, in the order of the products. */
+const productTone = [4, 0, 3, 1, 2];
+const at = (i: number) => ({ "--i": i }) as CSSProperties;
 
 export function ProductPicker() {
   return (
     <div className="picker notch border border-line bg-surface" data-tabs>
       <div role="tablist" aria-label="Choose what you run" className="picker-tabs">
         {products.map((p, i) => (
-          <button key={p.slug} type="button" role="tab" id={`tab-${p.slug}`} aria-controls={`panel-${p.slug}`} aria-selected={i === 0} tabIndex={i === 0 ? 0 : -1} className="picker-tab">
-            {p.runs}
+          <button key={p.slug} type="button" role="tab" id={`tab-${p.slug}`} aria-controls={`panel-${p.slug}`} aria-selected={i === 0} tabIndex={i === 0 ? 0 : -1} className={`picker-tab ${tone(productTone[i])}`}>
+            <Icon name={p.name} className="size-6" />{p.runs}
           </button>
         ))}
       </div>
       {products.map((p, i) => (
-        <div key={p.slug} role="tabpanel" id={`panel-${p.slug}`} aria-labelledby={`tab-${p.slug}`} className="picker-panel" data-hidden={i === 0 ? undefined : ""}>
+        <div key={p.slug} role="tabpanel" id={`panel-${p.slug}`} aria-labelledby={`tab-${p.slug}`} className={`picker-panel ${tone(productTone[i])}`} data-hidden={i === 0 ? undefined : ""}>
           <div>
-            <h3 className="font-display text-4xl font-light sm:text-5xl">{p.name}</h3>
-            <p className="mt-2 font-semibold text-accent">{p.kind}</p>
+            <Badge name={p.name} large />
+            <h3 className="mt-5 font-display text-4xl font-semibold sm:text-5xl">{p.name}</h3>
+            <p className="tone-text mt-2 text-lg font-bold">{p.kind}</p>
             <p className="lead mt-4 max-w-md">{p.summary}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <A to={`products/${p.slug}#demo`} className="btn btn-primary">Request a demo</A>
               <A to={`products/${p.slug}`} className="btn btn-quiet">About {p.name}</A>
             </div>
           </div>
-          <ul className="self-center">
-            {p.features.map((f) => <li key={f} className="facet-item border-b border-line py-3.5 text-lg last:border-b-0">{f}</li>)}
+          <ul className="grid gap-3 self-center">
+            {p.features.map((f, n) => <li key={f} className="feature facet-item" style={{ "--i": n } as CSSProperties}>{f}</li>)}
           </ul>
         </div>
       ))}
@@ -34,11 +41,11 @@ export function ProductPicker() {
 
 export function ProcessSteps() {
   return (
-    <ol className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+    <ol className="steps grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
       {process_.map(([name, text], i) => (
-        <li key={name} className="step">
-          <span className="step-number" aria-hidden="true">{i + 1}</span>
-          <h3 className="h4 mt-4">{name}</h3>
+        <li key={name} className={`step card ${tone(i)}`} data-reveal="" style={at(i % 4)}>
+          <div className="flex items-center justify-between"><span className="step-number" aria-hidden="true">{i + 1}</span><Icon name={name} className="tone-text size-8" /></div>
+          <h3 className="h4 mt-5">{name}</h3>
           <p className="mt-2 text-soft">{text}</p>
         </li>
       ))}
@@ -48,11 +55,11 @@ export function ProcessSteps() {
 
 export function Reasons() {
   return (
-    <dl className="grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">
-      {reasons.map(([t, d]) => (
-        <div key={t} className="border-t border-line py-6">
-          <dt className="h4 facet-item">{t}</dt>
-          <dd className="mt-2 pl-7 text-soft">{d}</dd>
+    <dl className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {reasons.map(([t, d], i) => (
+        <div key={t} className={`card ${tone(i)}`} data-reveal="" data-tilt="" style={at(i % 3)}>
+          <dt><Badge name={t} /><span className="h4 mt-4 block">{t}</span></dt>
+          <dd className="mt-2 text-soft">{d}</dd>
         </div>
       ))}
     </dl>
@@ -61,14 +68,43 @@ export function Reasons() {
 
 export function TechRows() {
   return (
-    <dl className="border-b border-line">
-      {techStack.map((g) => (
-        <div key={g.group} className="grid gap-3 border-t border-line py-5 sm:grid-cols-[14rem_1fr]">
-          <dt className="h4">{g.group}</dt>
-          <dd><ul className="flex flex-wrap gap-2">{g.items.map((t) => <li key={t} className="chip">{t}</li>)}</ul></dd>
+    <dl className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {techStack.map((g, i) => (
+        <div key={g.group} className={`card ${tone(i)}`} data-reveal="" style={at(i % 3)}>
+          <dt className="h3 tone-text">{g.group}</dt>
+          <dd><ul className="mt-4 flex flex-wrap gap-2">{g.items.map((t) => <li key={t} className="chip chip-tone">{t}</li>)}</ul></dd>
         </div>
       ))}
     </dl>
+  );
+}
+
+/** Scrolling ribbon of technologies. The second copy only exists to make the loop seamless. */
+function Ribbon() {
+  const items = techStack.flatMap((g) => g.items).filter((t) => !t.startsWith("AI "));
+  const list = (copy?: boolean) => (
+    <ul className="ribbon-list" aria-hidden={copy || undefined} aria-label={copy ? undefined : "Technologies we use"}>
+      {items.map((t, i) => <li key={t} className={tone(i)}>{t}</li>)}
+    </ul>
+  );
+  return <div className="ribbon on-dark"><div className="ribbon-track">{list()}{list(true)}</div></div>;
+}
+
+const rotating = ["websites", "mobile apps", "AI solutions", "ERP and CRM systems", "cloud platforms"];
+
+function Stats() {
+  const stats: [number, string, string][] = [
+    [services.length, "services", "services"], [products.length, "business products", "products"],
+    [industries.length, "industries", "industries"], [process_.length, "step working process", "services#process"],
+  ];
+  return (
+    <ul className="wrap stats grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {stats.map(([n, label, to], i) => (
+        <li key={label} className={tone(i)} data-reveal="" style={at(i)}>
+          <A to={to} className="stat"><span className="stat-number" data-count={n}>{n}</span><span className="font-semibold">{label}</span></A>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -86,24 +122,44 @@ export function Faqs() {
 }
 
 export default function Home() {
+  const floats = ["Web Application Development", "Android App Development", "AI & Machine Learning", "Cloud Solutions"];
   return (
     <>
-      <div className="hero overflow-hidden">
-        <div className="wrap grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.35fr_1fr] lg:py-28">
+      <div className="hero" data-parallax="">
+        <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
+        <canvas className="particles" aria-hidden="true" />
+        <div className="wrap relative grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.3fr_1fr] lg:py-24">
           <div>
             <h1 className="hero-title">Innovate beyond limits</h1>
-            <p className="lead mt-7 max-w-xl">AIVENSYS builds custom software, websites, mobile apps and ready business products, and supports them after launch.</p>
+            <p className="mt-6 font-display text-2xl font-semibold sm:text-3xl">
+              <span className="sr-only">We build websites, mobile apps, AI solutions, business systems and cloud platforms.</span>
+              <span aria-hidden="true">We build <span className="rotator">{rotating.map((w, i) => <span key={w} className={`${tone(i)} ${i === 0 ? "on" : ""}`}>{w}</span>)}</span></span>
+            </p>
+            <p className="lead mt-5 max-w-xl">Custom software and ready business products from AIVENSYS, supported after launch.</p>
             <div className="mt-9 flex flex-wrap gap-3">
               <A to="contact#consultation" className="btn btn-primary btn-lg">Book a free consultation</A>
               <A to="#products" className="btn btn-quiet btn-lg">Find your product</A>
             </div>
           </div>
-          <Facets className="mx-auto w-48 text-brand sm:w-64 lg:w-full lg:max-w-md" />
+          <div className="stage">
+            <div className="orbit" aria-hidden="true" /><div className="orbit orbit-2" aria-hidden="true" />
+            <Facets className="stage-mark" />
+            {floats.map((f, i) => <span key={f} className={`bubble bubble-${i} ${tone([1, 3, 4, 2][i])}`} aria-hidden="true"><Icon name={f} className="size-7" /></span>)}
+          </div>
         </div>
+        <div className="relative pb-14"><Stats /></div>
       </div>
 
-      <section className="on-dark bg-band py-14 text-band-ink sm:py-20">
-        <div className="wrap grid gap-8 lg:grid-cols-[1fr_1.5fr]">
+      <Ribbon />
+
+      <Section id="products" title="What do you run?" intro="Pick the closest match to see the product we make for it.">
+        <div data-reveal=""><ProductPicker /></div>
+        <p className="mt-6">Something else? <A to="services/custom-software-development" className="link underline">We can build it for you</A>.</p>
+      </Section>
+
+      <section className="welcome on-dark py-16 text-band-ink sm:py-24">
+        <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
+        <div className="wrap relative grid gap-8 lg:grid-cols-[1fr_1.5fr]" data-reveal="">
           <h2 className="h2">Welcome to AIVENSYS</h2>
           <div>
             <p className="text-xl leading-relaxed sm:text-2xl">{about.overview}</p>
@@ -113,18 +169,13 @@ export default function Home() {
         </div>
       </section>
 
-      <Section id="products" title="What do you run?" intro="Pick the closest match to see the product we make for it.">
-        <ProductPicker />
-        <p className="mt-6">Something else? <A to="services/custom-software-development" className="link underline">We can build it for you</A>.</p>
-      </Section>
-
       <Section title="Our services" intro="Our expertise covers planning, design, development, data, cloud and support." tone="mist">
-        <div className="border-b border-line">
-          {serviceGroups.map((g) => (
-            <div key={g.title} className="grid gap-4 border-t border-line py-8 lg:grid-cols-[1fr_1.6fr]">
-              <div><h3 className="h3">{g.title}</h3><p className="mt-2 max-w-sm text-soft">{g.intro}</p></div>
-              <ul className="grid content-start gap-x-6 sm:grid-cols-2">
-                {g.items.map((s) => <li key={s.slug}><A to={`services/${s.slug}`} className="row-link">{s.name}</A></li>)}
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-6">
+          {serviceGroups.map((g, i) => (
+            <div key={g.title} className={`card group-card ${tone([0, 3, 2, 4, 1][i])} ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"} ${i === 4 ? "md:col-span-2" : ""}`} data-reveal="" data-tilt="" style={at(i % 3)}>
+              <h3 className="h3 tone-text">{g.title}</h3><p className="mt-2 text-soft">{g.intro}</p>
+              <ul className="mt-4">
+                {g.items.map((s) => <li key={s.slug}><A to={`services/${s.slug}`} className="service-link"><Badge name={s.name} />{s.name}</A></li>)}
               </ul>
             </div>
           ))}
@@ -132,10 +183,10 @@ export default function Home() {
       </Section>
 
       <Section title="Industries we serve">
-        <ul className="grid gap-px overflow-hidden border border-line bg-line sm:grid-cols-2 lg:grid-cols-5">
-          {industries.map((i) => (
-            <li key={i.name} className="bg-bg">
-              <A to={`industries#${i.name.toLowerCase().replace(/[^a-z]+/g, "-")}`} className="tile"><span className="h4">{i.name}</span><span className="mt-2 text-soft">{i.text}</span></A>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {industries.map((i, n) => (
+            <li key={i.name} className={tone(n)} data-reveal="" style={at(n % 5)}>
+              <A to={`industries#${i.name.toLowerCase().replace(/[^a-z]+/g, "-")}`} className="tile"><Badge name={i.name} /><span className="h4 mt-4">{i.name}</span><span className="tile-text mt-2">{i.text}</span></A>
             </li>
           ))}
         </ul>
@@ -174,9 +225,10 @@ export default function Home() {
 
       <Section title="Frequently asked questions"><Faqs /></Section>
 
-      <section id="enquire" className="on-dark bg-band py-16 text-band-ink sm:py-24">
-        <div className="wrap grid gap-10 lg:grid-cols-[1fr_1.4fr]">
-          <div>
+      <section id="enquire" className="welcome on-dark py-16 text-band-ink sm:py-24">
+        <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
+        <div className="wrap relative grid gap-10 lg:grid-cols-[1fr_1.4fr]">
+          <div data-reveal="">
             <h2 className="h2">Tell us what you want to build</h2>
             <p className="mt-4 max-w-sm text-band-soft">Send an enquiry here, or ask for a detailed quotation.</p>
             <A to="quote" className="btn btn-on-dark mt-7">Get a quotation</A>

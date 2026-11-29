@@ -26,7 +26,8 @@ function Tools() {
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-bg">
+    <header className="site-header sticky top-0 z-40">
+      <div className="progress" aria-hidden="true" />
       <div className="wrap flex h-16 items-center justify-between gap-3">
         <A to="" aria-label={`${config.name}, home`} className="shrink-0 text-brand"><Brand /></A>
         <div className="flex items-center gap-1 sm:gap-2">
@@ -64,7 +65,7 @@ export function Footer() {
   const c = config.contact;
   const featured = ["Custom Software Development", "Website Development", "Web Application Development", "AI & Machine Learning", "Cloud Solutions"];
   return (
-    <footer className="on-dark bg-band text-band-ink">
+    <footer className="site-footer on-dark text-band-ink">
       <div className="wrap grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.2fr_1fr_1.2fr]">
         <div>
           <Brand large />
@@ -90,7 +91,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/15">
-        <div className="wrap flex flex-col gap-3 py-6 text-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="wrap flex flex-col gap-3 pt-6 pb-24 text-sm sm:flex-row sm:items-center sm:justify-between">
           <p>© <span data-year>{new Date().getFullYear()}</span> {config.name}. All rights reserved.</p>
           <ul className="flex flex-wrap gap-x-5">
             <li><A to="privacy-policy" className="footer-link">Privacy Policy</A></li>
@@ -111,6 +112,10 @@ export function Shell({ children }: { children: ReactNode }) {
       <Header />
       <main id="content" tabIndex={-1}>{children}</main>
       <Footer />
+      <button type="button" className="motion-toggle" data-motion-toggle hidden>
+        <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true"><path className="icon-pause" d="M7 5h4v14H7zM13 5h4v14h-4z" /><path className="icon-play" d="M8 5l11 7-11 7z" /></svg>
+        <span className="motion-label">Pause animations</span>
+      </button>
       {wa && (
         <a className="btn btn-whatsapp fixed right-4 bottom-4 z-30" href={`https://wa.me/${wa}`} rel="noopener">Chat on WhatsApp</a>
       )}

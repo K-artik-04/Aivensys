@@ -3,6 +3,7 @@ import { config } from "../config";
 import * as C from "../content";
 import { Form } from "../forms";
 import { socials } from "../layout";
+import { Badge, tone } from "../icons";
 import { A, Empty, PageHead, Section } from "../ui";
 import Home, { Faqs, ProcessSteps, ProductPicker, Reasons, TechRows } from "./home";
 
@@ -11,8 +12,9 @@ const anchor = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, "-");
 
 function Cta({ title = "Ready to talk it through?" }: { title?: string }) {
   return (
-    <section className="on-dark bg-band py-14 text-band-ink">
-      <div className="wrap flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+    <section className="welcome on-dark py-14 text-band-ink">
+      <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
+      <div className="wrap relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center" data-reveal="">
         <h2 className="h2">{title}</h2>
         <div className="flex flex-wrap gap-3">
           <A to="contact#consultation" className="btn btn-on-dark-solid">Book a free consultation</A>
@@ -24,7 +26,7 @@ function Cta({ title = "Ready to talk it through?" }: { title?: string }) {
 }
 
 function Bullets({ items }: { items: string[] }) {
-  return <ul className="max-w-2xl border-b border-line">{items.map((i) => <li key={i} className="facet-item border-t border-line py-4 text-lg">{i}</li>)}</ul>;
+  return <ul className="grid max-w-3xl gap-3 sm:grid-cols-2">{items.map((i, n) => <li key={i} className={`feature facet-item ${tone(n)}`} data-reveal="">{i}</li>)}</ul>;
 }
 
 function About() {
@@ -48,13 +50,13 @@ function About() {
         </Section>
       )}
       <Section title="Vision and mission" tone="mist">
-        <div className="grid gap-10 md:grid-cols-2">
-          <div><h3 className="h3">Vision</h3><p className="lead mt-3">{a.vision}</p></div>
-          <div><h3 className="h3">Mission</h3><p className="lead mt-3">{a.mission}</p></div>
+        <div className="grid gap-5 md:grid-cols-2">
+          <div className="card tone-blue" data-reveal=""><h3 className="h3 tone-text">Vision</h3><p className="lead mt-3">{a.vision}</p></div>
+          <div className="card tone-magenta" data-reveal=""><h3 className="h3 tone-text">Mission</h3><p className="lead mt-3">{a.mission}</p></div>
         </div>
       </Section>
       <Section title="Core values">
-        <dl className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">{a.values.map(([t, d]) => <div key={t} className="border-t-2 border-ink pt-4"><dt className="h3">{t}</dt><dd className="mt-2 text-soft">{d}</dd></div>)}</dl>
+        <dl className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">{a.values.map(([t, d], n) => <div key={t} className={`card ${tone(n)}`} data-reveal="" data-tilt=""><dt className="h3 tone-text">{t}</dt><dd className="mt-2 text-soft">{d}</dd></div>)}</dl>
       </Section>
       <Section title="Company goals" tone="mist"><Bullets items={a.goals} /></Section>
       <Section title="Company culture"><p className="lead max-w-2xl">{a.culture}</p><A to="careers" className="btn btn-quiet mt-7">Careers at AIVENSYS</A></Section>
@@ -82,17 +84,18 @@ function Services() {
       <PageHead title="Services" intro="Eighteen services across software, apps, data, business systems and support." />
       {C.serviceGroups.map((g, n) => (
         <Section key={g.title} title={g.title} intro={g.intro} tone={n % 2 ? "mist" : undefined}>
-          <ul className="grid gap-x-10 md:grid-cols-2">
-            {g.items.map((s) => (
-              <li key={s.slug} className="border-t border-line py-6">
-                <h3 className="h3"><A to={`services/${s.slug}`} className="link">{s.name}</A></h3>
+          <ul className="grid gap-5 md:grid-cols-2">
+            {g.items.map((s, i) => (
+              <li key={s.slug} className={`card linked ${tone(n + i)}`} data-reveal="" data-tilt="">
+                <Badge name={s.name} />
+                <h3 className="h3 mt-4"><A to={`services/${s.slug}`} className="stretched">{s.name}</A></h3>
                 <p className="mt-2 max-w-lg text-soft">{s.summary}</p>
               </li>
             ))}
           </ul>
         </Section>
       ))}
-      <Section title="Our working process"><ProcessSteps /></Section>
+      <Section id="process" title="Our working process"><ProcessSteps /></Section>
       <Cta />
     </>
   );
@@ -267,7 +270,7 @@ export const pages: Page[] = [
       <PageHead title="Products" intro="Five products for everyday business operations. Pick the one that matches what you run." />
       <Section title="What do you run?"><ProductPicker /></Section>
       <Section title="All products" tone="mist">
-        <ul className="grid gap-x-10 md:grid-cols-2">{C.products.map((p) => <li key={p.slug} className="border-t border-line py-6"><h3 className="h3"><A to={`products/${p.slug}`} className="link">{p.name}</A></h3><p className="font-semibold">{p.kind}</p><p className="mt-2 text-soft">{p.features.join(", ")}</p></li>)}</ul>
+        <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{C.products.map((p, n) => <li key={p.slug} className={`card linked ${tone([4, 0, 3, 1, 2][n])}`} data-reveal="" data-tilt=""><Badge name={p.name} large /><h3 className="h3 mt-4"><A to={`products/${p.slug}`} className="stretched">{p.name}</A></h3><p className="tone-text font-bold">{p.kind}</p><p className="mt-2 text-soft">{p.features.join(", ")}</p></li>)}</ul>
       </Section>
       <Cta />
     </>
@@ -277,9 +280,9 @@ export const pages: Page[] = [
     <>
       <PageHead title="Industries" intro="Different work needs different software. Here is where we focus." />
       <div className="wrap py-14">
-        {C.industries.map((i) => (
-          <section key={i.name} id={anchor(i.name)} className="grid gap-4 border-t border-line py-8 md:grid-cols-[1fr_1.4fr]">
-            <h2 className="h3">{i.name}</h2>
+        {C.industries.map((i, n) => (
+          <section key={i.name} id={anchor(i.name)} className={`card mb-5 grid gap-4 md:grid-cols-[1fr_1.4fr] ${tone(n)}`} data-reveal="">
+            <div><Badge name={i.name} /><h2 className="h3 mt-4">{i.name}</h2></div>
             <div>
               <p className="text-lg">{i.text}</p>
               <ul className="mt-4 flex flex-wrap gap-x-6">

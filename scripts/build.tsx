@@ -20,13 +20,13 @@ const clean = !process.argv.includes("--files");
 rmSync(out, { recursive: true, force: true });
 cpSync("static", out, { recursive: true });
 
-const boot = `(function(d){d.classList.add("js");try{var t=localStorage.getItem("theme"),s=localStorage.getItem("text");if(t)d.dataset.theme=t;if(s)d.dataset.text=s}catch(e){}})(document.documentElement)`;
+const boot = `(function(d){d.classList.add("js");try{var t=localStorage.getItem("theme"),s=localStorage.getItem("text"),m=localStorage.getItem("motion");if(m?m==="on":!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("motion");if(t)d.dataset.theme=t;if(s)d.dataset.text=s}catch(e){if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("motion")}})(document.documentElement)`;
 
 function Document({ page }: { page: Page }) {
   const href = useHref();
   const title = page.path ? `${page.title} | ${config.shortName}` : page.title;
   const url = `${config.siteUrl}/${page.path ? page.path + "/" : ""}`;
-  const org = { "@context": "https://schema.org", "@type": "Organization", name: config.name, slogan: config.tagline, url: config.siteUrl, logo: `${config.siteUrl}/assets/aivensys-logo.svg` };
+  const org = { "@context": "https://schema.org", "@type": "Organization", name: config.name, slogan: config.tagline, url: config.siteUrl, logo: `${config.siteUrl}/assets/aivensys-logo.jpg` };
   return (
     <html lang="en">
       <head>
@@ -40,7 +40,9 @@ function Document({ page }: { page: Page }) {
         <meta property="og:type" content="website" />
         <meta property="og:url" content={url} />
         {config.searchConsoleToken && <meta name="google-site-verification" content={config.searchConsoleToken} />}
-        <link rel="icon" href={href("assets/favicon.svg")} type="image/svg+xml" />
+        <link rel="icon" href={href("assets/favicon.png")} type="image/png" />
+        <link rel="apple-touch-icon" href={href("assets/favicon.png")} />
+        <meta property="og:image" content={`${config.siteUrl}/assets/aivensys-logo.jpg`} />
         <link rel="preload" href={href("assets/montserrat.woff")} as="font" type="font/woff" crossOrigin="anonymous" />
         <link rel="stylesheet" href={href("assets/site.css")} />
         <script dangerouslySetInnerHTML={{ __html: boot }} />

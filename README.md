@@ -16,9 +16,6 @@ To put it online, upload the contents of `dist/` to any static host (Netlify, Ve
 Cloudflare Pages, AWS S3 + CloudFront, cPanel). Turn on HTTPS, and set `404.html` as the
 error page. `dist/` in this download is already built with placeholder settings.
 
-For Vercel, the included `vercel.json` sets the output directory to `dist/`, which is
-where `npm run build` generates the site. Keep the Vercel build command set to `npm run build`.
-
 ## Before launch
 
 1. In `src/config.ts` set your domain (`siteUrl`, currently `https://www.example.com`),
@@ -66,8 +63,15 @@ Put images in `static/assets/` and refer to them with a full path such as `/asse
 A Node.js API with PostgreSQL for form storage, secure sign-in with roles, an admin panel
 (content, enquiries, leads, careers, blog) and later the client portal.
 
+## Colour and animation
+
+Colours are set at the top of `src/styles.css`, taken from the logo. Animations only run while
+the page has the `motion` class: visitors can pause them with the button at the bottom left, and
+they start paused for people who ask their device to reduce motion.
+
 ## Licences
 
 Montserrat and Source Sans 3 are included under the SIL Open Font License (see `static/assets/`).
-The logo files were traced from the image you supplied; use your designer's original vector
-files if you have them.
+Icons come from Lucide through `react-icons`.
+The mark is cut from the logo image you supplied and the lettering is traced from it. Use your
+designer's original vector files if you have them.

@@ -173,3 +173,146 @@ if (banner) {
 }
 
 $$("[data-year]").forEach((y) => (y.textContent = String(new Date().getFullYear())));
+
+/* ---------- Animation: everything here can be paused ---------- */
+const moving = () => root.classList.contains("motion");
+const motionListeners: (() => void)[] = [];
+
+/* Fade sections in as they arrive. Anything already on screen is shown at once. */
+const reveals = $$("[data-reveal]");
+if ("IntersectionObserver" in window) {
+  const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); }
+  }), { rootMargin: "0px 0px -8% 0px" });
+  reveals.forEach((el) => {
+    if (el.getBoundingClientRect().top < innerHeight) el.classList.add("in"); else seen.observe(el);
+    el.addEventListener("focusin", () => el.classList.add("in"));
+  });
+  root.classList.add("ready");
+
+  /* Count the figures up the first time they are seen. */
+  const counter = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    counter.unobserve(e.target);
+    const el = e.target as HTMLElement, end = Number(el.dataset.count), start = performance.now();
+    const tick = (now: number) => {
+      const t = moving() ? Math.min(1, (now - start) / 1400) : 1;
+      el.textContent = String(Math.round(end * (1 - (1 - t) ** 3)));
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    if (moving()) requestAnimationFrame(tick);
+  }));
+  $$("[data-count]").forEach((el) => counter.observe(el));
+}
+
+/* Gradient bar showing how far down the page you are. */
+const progress = $(".progress");
+const onScroll = () => {
+  const max = root.scrollHeight - innerHeight;
+  progress?.style.setProperty("--p", String(max > 0 ? Math.min(1, scrollY / max) : 0));
+};
+addEventListener("scroll", onScroll, { passive: true });
+addEventListener("resize", onScroll);
+onScroll();
+
+/* Rotating words in the hero. */
+const words = $$(".rotator > span");
+let word = 0;
+setInterval(() => {
+  if (!moving() || document.hidden || !words.length) return;
+  words[word].classList.remove("on"); words[word].classList.add("off");
+  const previous = words[word];
+  setTimeout(() => previous.classList.remove("off"), 600);
+  word = (word + 1) % words.length;
+  words[word].classList.add("on");
+}, 2400);
+
+/* Cards tilt towards the pointer, and the hero shifts slightly with it. */
+const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+if (finePointer) {
+  $$("[data-tilt]").forEach((card) => {
+    card.addEventListener("pointermove", (e) => {
+      if (!moving()) return;
+      const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      card.style.setProperty("--mx", `${x * 100}%`); card.style.setProperty("--my", `${y * 100}%`);
+      card.style.setProperty("--rx", `${(0.5 - y) * 5}deg`); card.style.setProperty("--ry", `${(x - 0.5) * 5}deg`);
+    });
+    card.addEventListener("pointerleave", () => { card.style.removeProperty("--rx"); card.style.removeProperty("--ry"); });
+  });
+  const hero = $("[data-parallax]");
+  hero?.addEventListener("pointermove", (e) => {
+    if (!moving()) return;
+    const r = hero.getBoundingClientRect();
+    hero.style.setProperty("--px", String((e.clientX - r.left) / r.width - 0.5));
+    hero.style.setProperty("--py", String((e.clientY - r.top) / r.height - 0.5));
+  });
+}
+
+/* Network of coloured points behind the hero. */
+const canvas = $<HTMLCanvasElement>("canvas.particles");
+const ctx = canvas?.getContext("2d");
+if (canvas && ctx) {
+  const colours = ["#00a8f0", "#0b57d0", "#6a14b8", "#e0059f", "#ff6a00"];
+  type Dot = { x: number; y: number; vx: number; vy: number; c: string; r: number };
+  let dots: Dot[] = [], w = 0, h = 0, frame = 0, visible = true;
+  const pointer = { x: -999, y: -999 };
+  const draw = () => {
+    ctx.clearRect(0, 0, w, h);
+    dots.forEach((d, i) => {
+      for (let j = i + 1; j < dots.length; j++) {
+        const o = dots[j], dist = Math.hypot(d.x - o.x, d.y - o.y);
+        if (dist < 120) { ctx.globalAlpha = (1 - dist / 120) * 0.35; ctx.strokeStyle = d.c; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(o.x, o.y); ctx.stroke(); }
+      }
+      const near = Math.hypot(d.x - pointer.x, d.y - pointer.y);
+      if (near < 170) { ctx.globalAlpha = (1 - near / 170) * 0.6; ctx.strokeStyle = d.c; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(pointer.x, pointer.y); ctx.stroke(); }
+      ctx.globalAlpha = 0.75; ctx.fillStyle = d.c; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+    });
+  };
+  const step = () => {
+    dots.forEach((d) => {
+      d.x += d.vx; d.y += d.vy;
+      if (d.x < 0 || d.x > w) d.vx *= -1;
+      if (d.y < 0 || d.y > h) d.vy *= -1;
+    });
+    draw();
+    frame = requestAnimationFrame(step);
+  };
+  const run = () => { cancelAnimationFrame(frame); if (moving() && visible) frame = requestAnimationFrame(step); };
+  const size = () => {
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    const nw = canvas.clientWidth, nh = canvas.clientHeight;
+    if (nw === w && nh === h) return;
+    w = nw; h = nh; canvas.width = w * ratio; canvas.height = h * ratio; ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    dots = Array.from({ length: Math.min(70, Math.round((w * h) / 14000)) }, (_, i) => ({
+      x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45, c: colours[i % colours.length], r: 1.4 + Math.random() * 2,
+    }));
+    draw(); run();
+  };
+  new ResizeObserver(size).observe(canvas);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(canvas);
+  canvas.parentElement!.addEventListener("pointermove", (e) => { const r = canvas.getBoundingClientRect(); pointer.x = e.clientX - r.left; pointer.y = e.clientY - r.top; });
+  canvas.parentElement!.addEventListener("pointerleave", () => { pointer.x = pointer.y = -999; });
+  motionListeners.push(run);
+}
+
+/* Pause or play all animation. */
+const motionButton = $<HTMLButtonElement>("[data-motion-toggle]");
+if (motionButton) {
+  const paint = () => {
+    motionButton.dataset.state = moving() ? "playing" : "paused";
+    const text = moving() ? "Pause animations" : "Play animations";
+    $(".motion-label", motionButton)!.textContent = text;
+    motionButton.title = text;
+  };
+  motionButton.hidden = false;
+  motionButton.addEventListener("click", () => {
+    root.classList.toggle("motion");
+    save("motion", moving() ? "on" : "off");
+    if (!moving()) {
+      reveals.forEach((el) => el.classList.add("in"));
+      $$("[data-count]").forEach((el) => (el.textContent = el.dataset.count!));
+    }
+    paint(); motionListeners.forEach((f) => f());
+  });
+  paint();
+}
