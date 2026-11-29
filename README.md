@@ -16,6 +16,9 @@ To put it online, upload the contents of `dist/` to any static host (Netlify, Ve
 Cloudflare Pages, AWS S3 + CloudFront, cPanel). Turn on HTTPS, and set `404.html` as the
 error page. `dist/` in this download is already built with placeholder settings.
 
+For Vercel, the included `vercel.json` sets the output directory to `dist/`, which is
+where `npm run build` generates the site. Keep the Vercel build command set to `npm run build`.
+
 ## Before launch
 
 1. In `src/config.ts` set your domain (`siteUrl`, currently `https://www.example.com`),
