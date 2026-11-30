@@ -1,9 +1,17 @@
 import { config } from "../src/config";
 
-type SubmissionKind = "quote" | "consultation";
+type SubmissionKind = "contact" | "quote" | "consultation";
 type Values = Record<string, string>;
 
 const fields: Record<SubmissionKind, Record<string, string>> = {
+  contact: {
+    name: "Your name",
+    email: "Email",
+    phone: "Phone number",
+    company: "Company or organisation",
+    enquiry_type: "Enquiry type",
+    message: "Enquiry",
+  },
   quote: {
     name: "Your name",
     email: "Email",
@@ -45,7 +53,7 @@ function parseValues(body: unknown): Record<string, unknown> | null {
 
 function cleanSubmission(body: Record<string, unknown>): { kind: SubmissionKind; values: Values } | null {
   if (body.website_url || body.consent !== "on") return null;
-  if (body.kind !== "quote" && body.kind !== "consultation") return null;
+  if (body.kind !== "contact" && body.kind !== "quote" && body.kind !== "consultation") return null;
 
   const kind = body.kind;
   const values: Values = {};
@@ -65,13 +73,14 @@ function cleanSubmission(body: Record<string, unknown>): { kind: SubmissionKind;
     }
   }
   if (!values.name || !values.email || !values.phone || !values.message) return null;
+  if (kind === "contact" && !values.enquiry_type) return null;
   if (kind === "quote" && !values.service) return null;
   if (kind === "consultation" && (!values.preferred_date || !values.preferred_time)) return null;
   return { kind, values };
 }
 
 function messageFor(kind: SubmissionKind, values: Values): string {
-  const subject = kind === "quote" ? "Quotation request" : "Appointment request";
+  const subject = kind === "contact" ? "Website enquiry" : kind === "quote" ? "Quotation request" : "Appointment request";
   return `${subject}\n\n${Object.entries(fields[kind])
     .filter(([key]) => values[key])
     .map(([key, label]) => `${label}: ${values[key]}`)
@@ -154,7 +163,9 @@ export default {
       return sendJson(400, { error: "Please check the form details and try again." });
     }
 
-    const subject = submission.kind === "quote" ? "Website quotation request" : "Website appointment request";
+    const subject = submission.kind === "contact"
+      ? "Website enquiry"
+      : submission.kind === "quote" ? "Website quotation request" : "Website appointment request";
     const text = messageFor(submission.kind, submission.values);
     const [email, whatsapp] = await Promise.all([
       sendEmail(subject, text).then(() => true, (error: unknown) => {

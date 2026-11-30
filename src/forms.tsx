@@ -64,7 +64,11 @@ export const forms = {
 
 export function Form({ kind, preset, heading }: { kind: keyof typeof forms; preset?: Record<string, string>; heading?: ReactNode }) {
   const form = forms[kind];
-  const endpoint = config.formEndpoint || (kind === "quote" || kind === "consultation" ? "/api/submissions" : "");
+  const endpoint = config.formEndpoint || (
+    kind === "contact" || kind === "quote" || kind === "consultation"
+      ? "/api/submissions"
+      : ""
+  );
   const id = (n: string) => `${kind}-${n}`;
   return (
     <form className="notch border border-line bg-surface p-6 text-ink sm:p-8" data-form={kind} data-subject={form.subject} data-endpoint={endpoint} data-email={config.contact.email} action={config.formEndpoint || undefined} method="post" encType="multipart/form-data">

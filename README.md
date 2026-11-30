@@ -20,7 +20,7 @@ error page. `dist/` in this download is already built with placeholder settings.
 
 1. In `src/config.ts` set your domain (`siteUrl`, currently `https://www.example.com`),
    address, phone, email, WhatsApp number, map search and social links.
-2. Quote and consultation forms use the Vercel function at `/api/submissions`. Configure
+2. Contact, quote and consultation forms use the Vercel function at `/api/submissions`. Configure
    these Vercel environment variables before deployment:
    - `RESEND_API_KEY`, `FORM_FROM_EMAIL` (a sender address verified with Resend) and
      `FORM_TO_EMAIL` (the inbox that receives submissions) for email notifications.

@@ -119,6 +119,7 @@ $$<HTMLFormElement>("form[data-form]").forEach((form) => {
     data.set("_subject", form.dataset.subject!);
     const endpoint = form.dataset.endpoint || (
       form.dataset.form === "quote" || form.dataset.form === "consultation"
+        || form.dataset.form === "contact"
         ? "/api/submissions"
         : ""
     );
