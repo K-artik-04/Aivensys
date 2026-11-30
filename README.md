@@ -20,10 +20,17 @@ error page. `dist/` in this download is already built with placeholder settings.
 
 1. In `src/config.ts` set your domain (`siteUrl`, currently `https://www.example.com`),
    address, phone, email, WhatsApp number, map search and social links.
-2. Set `formEndpoint` so enquiries reach you. **Until then no form sends anything.**
-   It receives an HTTPS POST (`multipart/form-data`) and must allow requests from your domain.
-   Check that the service you choose accepts file uploads (for résumés), and enable its
-   spam protection. The site itself only has a hidden-field spam trap.
+2. Quote and consultation forms use the Vercel function at `/api/submissions`. Configure
+   these Vercel environment variables before deployment:
+   - `RESEND_API_KEY`, `FORM_FROM_EMAIL` (a sender address verified with Resend) and
+     `FORM_TO_EMAIL` (the inbox that receives submissions) for email notifications.
+   - `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION` and
+     `WHATSAPP_TEMPLATE_NAME` for WhatsApp Cloud API notifications. `WHATSAPP_TEMPLATE_LANGUAGE`
+     is optional and defaults to `en`. The approved WhatsApp template must have one body
+     placeholder (`{{1}}`) to receive the submission summary.
+   Keep API tokens in Vercel environment variables, never in `src/config.ts`. WhatsApp
+   notifications require an approved template. `formEndpoint` remains an optional external
+   endpoint for the other forms; the site itself has a hidden-field spam trap.
 3. In `src/content.ts` review all wording. In particular:
    - Vision, mission, values, goals, culture, FAQs and service descriptions are drafts.
    - Confirm claims such as "Experienced development team", "Affordable pricing" and

@@ -20,7 +20,7 @@ const clean = !process.argv.includes("--files");
 rmSync(out, { recursive: true, force: true });
 cpSync("static", out, { recursive: true });
 
-const boot = `(function(d){d.classList.add("js");try{var t=localStorage.getItem("theme"),s=localStorage.getItem("text"),m=localStorage.getItem("motion");if(m?m==="on":!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("motion");if(t)d.dataset.theme=t;if(s)d.dataset.text=s}catch(e){if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("motion")}})(document.documentElement)`;
+const boot = `(function(d){d.classList.add("js");try{var t=localStorage.getItem("theme"),s=localStorage.getItem("text");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("motion");if(t)d.dataset.theme=t;if(s)d.dataset.text=s}catch(e){if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("motion")}})(document.documentElement)`;
 
 function Document({ page }: { page: Page }) {
   const href = useHref();

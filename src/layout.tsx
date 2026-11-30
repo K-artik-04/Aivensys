@@ -112,10 +112,6 @@ export function Shell({ children }: { children: ReactNode }) {
       <Header />
       <main id="content" tabIndex={-1}>{children}</main>
       <Footer />
-      <button type="button" className="motion-toggle" data-motion-toggle hidden>
-        <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true"><path className="icon-pause" d="M7 5h4v14H7zM13 5h4v14h-4z" /><path className="icon-play" d="M8 5l11 7-11 7z" /></svg>
-        <span className="motion-label">Pause animations</span>
-      </button>
       {wa && (
         <a className="btn btn-whatsapp fixed right-4 bottom-4 z-30" href={`https://wa.me/${wa}`} rel="noopener">Chat on WhatsApp</a>
       )}

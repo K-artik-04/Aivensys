@@ -114,9 +114,14 @@ $$<HTMLFormElement>("form[data-form]").forEach((form) => {
       const p = document.createElement("p"); p.textContent = text; status.append(p);
     };
     const data = new FormData(form);
+    const websiteUrl = data.get("website_url");
     data.delete("website_url");
     data.set("_subject", form.dataset.subject!);
-    const endpoint = form.dataset.endpoint;
+    const endpoint = form.dataset.endpoint || (
+      form.dataset.form === "quote" || form.dataset.form === "consultation"
+        ? "/api/submissions"
+        : ""
+    );
 
     if (!endpoint) {
       say("warn", "Nothing was sent: this form is not connected yet.");
@@ -140,13 +145,37 @@ $$<HTMLFormElement>("form[data-form]").forEach((form) => {
     button.disabled = true;
     const label = button.textContent; button.textContent = "Sending…";
     try {
-      const res = await fetch(endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } });
-      if (!res.ok) throw new Error(String(res.status));
+      const headers: Record<string, string> = { Accept: "application/json" };
+      let body: BodyInit = data;
+      if (endpoint === "/api/submissions") {
+        const fields = Object.fromEntries([...data.entries()].filter((entry): entry is [string, string] => typeof entry[1] === "string"));
+        fields.kind = form.dataset.form!;
+        fields.website_url = typeof websiteUrl === "string" ? websiteUrl : "";
+        delete fields._subject;
+        body = JSON.stringify(fields);
+        headers["Content-Type"] = "application/json";
+      }
+      const res = await fetch(endpoint, { method: "POST", body, headers });
+      if (!res.ok) {
+        let message = "Your details were not sent. Please try again later.";
+        if (endpoint === "/api/submissions") {
+          const result = await res.json().catch(() => null) as { error?: string } | null;
+          if (result?.error) message = result.error;
+        }
+        throw new Error(message);
+      }
+      const result = endpoint === "/api/submissions"
+        ? await res.json() as { channels?: { whatsapp?: boolean; email?: boolean } }
+        : null;
       form.reset();
       controls().forEach((c) => c.removeAttribute("aria-invalid"));
-      say("ok", "Sent. We have received your details.");
-    } catch {
-      say("warn", "Your details were not sent. Check your connection and try again.");
+      const delivered = result?.channels;
+      if (delivered?.whatsapp && delivered.email) say("ok", "Sent. We have received your details by WhatsApp and email.");
+      else if (delivered?.whatsapp) say("ok", "Sent by WhatsApp. Email delivery did not succeed.");
+      else if (delivered?.email) say("ok", "Sent by email. WhatsApp delivery did not succeed.");
+      else say("ok", "Sent. We have received your details.");
+    } catch (error) {
+      say("warn", error instanceof Error ? error.message : "Your details were not sent. Check your connection and try again.");
     } finally {
       button.disabled = false; button.textContent = label;
     }
@@ -174,9 +203,8 @@ if (banner) {
 
 $$("[data-year]").forEach((y) => (y.textContent = String(new Date().getFullYear())));
 
-/* ---------- Animation: everything here can be paused ---------- */
+/* ---------- Animation ---------- */
 const moving = () => root.classList.contains("motion");
-const motionListeners: (() => void)[] = [];
 
 /* Fade sections in as they arrive. Anything already on screen is shown at once. */
 const reveals = $$("[data-reveal]");
@@ -292,27 +320,4 @@ if (canvas && ctx) {
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(canvas);
   canvas.parentElement!.addEventListener("pointermove", (e) => { const r = canvas.getBoundingClientRect(); pointer.x = e.clientX - r.left; pointer.y = e.clientY - r.top; });
   canvas.parentElement!.addEventListener("pointerleave", () => { pointer.x = pointer.y = -999; });
-  motionListeners.push(run);
-}
-
-/* Pause or play all animation. */
-const motionButton = $<HTMLButtonElement>("[data-motion-toggle]");
-if (motionButton) {
-  const paint = () => {
-    motionButton.dataset.state = moving() ? "playing" : "paused";
-    const text = moving() ? "Pause animations" : "Play animations";
-    $(".motion-label", motionButton)!.textContent = text;
-    motionButton.title = text;
-  };
-  motionButton.hidden = false;
-  motionButton.addEventListener("click", () => {
-    root.classList.toggle("motion");
-    save("motion", moving() ? "on" : "off");
-    if (!moving()) {
-      reveals.forEach((el) => el.classList.add("in"));
-      $$("[data-count]").forEach((el) => (el.textContent = el.dataset.count!));
-    }
-    paint(); motionListeners.forEach((f) => f());
-  });
-  paint();
 }

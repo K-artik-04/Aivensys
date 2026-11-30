@@ -15,8 +15,8 @@ export const config = {
   contact: {
     address: "",
     phone: "",            // e.g. "+91 00000 00000"
-    email: "",            // e.g. "hello@yourdomain.com"
-    whatsapp: "",         // digits with country code, e.g. "910000000000"
+    email: "kartiksingh54331@gmail.com",
+    whatsapp: "919997281767",
     mapsQuery: "",        // address or place name for the Google Map
   },
 
@@ -30,9 +30,8 @@ export const config = {
   },
 
   /**
-   * Where enquiry forms are sent (HTTPS POST, multipart/form-data).
-   * Use a form service or your own API. While empty, forms say they are
-   * not connected and nothing is sent.
+   * Optional external endpoint for forms other than quote and consultation.
+   * Those two forms use the Vercel API at /api/submissions by default.
    */
   formEndpoint: "",
 
