@@ -160,8 +160,8 @@ $$<HTMLFormElement>("form[data-form]").forEach((form) => {
       if (!res.ok) {
         let message = "Your details were not sent. Please try again later.";
         if (endpoint === "/api/submissions") {
-          const result = await res.json().catch(() => null) as { error?: string } | null;
-          if (result?.error) message = result.error;
+          const result = await res.json().catch(() => null) as { error?: unknown } | null;
+          if (typeof result?.error === "string" && result.error) message = result.error;
         }
         throw new Error(message);
       }
