@@ -1,11 +1,5 @@
-import type { IncomingMessage, ServerResponse } from "node:http";
 import { config } from "../src/config";
 
-type Request = IncomingMessage & { body?: unknown };
-type Response = ServerResponse & {
-  status(code: number): Response;
-  json(body: unknown): void;
-};
 type SubmissionKind = "quote" | "consultation";
 type Values = Record<string, string>;
 
@@ -32,7 +26,10 @@ const fields: Record<SubmissionKind, Record<string, string>> = {
   },
 };
 
-const sendJson = (res: Response, code: number, body: unknown) => res.status(code).json(body);
+const sendJson = (code: number, body: unknown) => new Response(JSON.stringify(body), {
+  status: code,
+  headers: { "Content-Type": "application/json; charset=utf-8" },
+});
 
 function parseValues(body: unknown): Record<string, unknown> | null {
   if (typeof body === "string") {
@@ -122,52 +119,56 @@ async function sendWhatsApp(text: string): Promise<void> {
   if (!response.ok) throw new Error(`WhatsApp provider returned ${response.status}`);
 }
 
-export default async function handler(req: Request, res: Response): Promise<void> {
-  if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
-    sendJson(res, 405, { error: "Method not allowed" });
-    return;
-  }
-
-  const origin = req.headers.origin;
-  if (origin) {
-    try {
-      if (new URL(origin).host !== req.headers.host) {
-        sendJson(res, 403, { error: "Request origin not allowed" });
-        return;
-      }
-    } catch {
-      sendJson(res, 403, { error: "Request origin not allowed" });
-      return;
+export default {
+  async fetch(req: Request): Promise<Response> {
+    if (req.method !== "POST") {
+      return new Response(JSON.stringify({ error: "Method not allowed" }), {
+        status: 405,
+        headers: { Allow: "POST", "Content-Type": "application/json; charset=utf-8" },
+      });
     }
-  }
 
-  if (!req.headers["content-type"]?.includes("application/json")) {
-    sendJson(res, 415, { error: "Expected a JSON submission" });
-    return;
-  }
-  const body = parseValues(req.body);
-  const submission = body && cleanSubmission(body);
-  if (!submission) {
-    sendJson(res, 400, { error: "Please check the form details and try again." });
-    return;
-  }
+    const origin = req.headers.get("origin");
+    if (origin) {
+      try {
+        if (new URL(origin).host !== new URL(req.url).host) {
+          return sendJson(403, { error: "Request origin not allowed" });
+        }
+      } catch {
+        return sendJson(403, { error: "Request origin not allowed" });
+      }
+    }
 
-  const subject = submission.kind === "quote" ? "Website quotation request" : "Website appointment request";
-  const text = messageFor(submission.kind, submission.values);
-  const [email, whatsapp] = await Promise.all([
-    sendEmail(subject, text).then(() => true, (error: unknown) => {
-      console.error("Form email delivery failed", error instanceof Error ? error.message : "Unknown error");
-      return false;
-    }),
-    sendWhatsApp(text).then(() => true, (error: unknown) => {
-      console.error("Form WhatsApp delivery failed", error instanceof Error ? error.message : "Unknown error");
-      return false;
-    }),
-  ]);
-  if (!email && !whatsapp) {
-    sendJson(res, 502, { error: "We could not deliver your request. Please try again later." });
-    return;
-  }
-  sendJson(res, 200, { ok: true, channels: { email, whatsapp } });
-}
+    if (!req.headers.get("content-type")?.includes("application/json")) {
+      return sendJson(415, { error: "Expected a JSON submission" });
+    }
+    let raw: unknown;
+    try {
+      raw = await req.json();
+    } catch {
+      return sendJson(400, { error: "Please check the form details and try again." });
+    }
+    const body = parseValues(raw);
+    const submission = body && cleanSubmission(body);
+    if (!submission) {
+      return sendJson(400, { error: "Please check the form details and try again." });
+    }
+
+    const subject = submission.kind === "quote" ? "Website quotation request" : "Website appointment request";
+    const text = messageFor(submission.kind, submission.values);
+    const [email, whatsapp] = await Promise.all([
+      sendEmail(subject, text).then(() => true, (error: unknown) => {
+        console.error("Form email delivery failed", error instanceof Error ? error.message : "Unknown error");
+        return false;
+      }),
+      sendWhatsApp(text).then(() => true, (error: unknown) => {
+        console.error("Form WhatsApp delivery failed", error instanceof Error ? error.message : "Unknown error");
+        return false;
+      }),
+    ]);
+    if (!email && !whatsapp) {
+      return sendJson(502, { error: "We could not deliver your request. Please try again later." });
+    }
+    return sendJson(200, { ok: true, channels: { email, whatsapp } });
+  },
+};
