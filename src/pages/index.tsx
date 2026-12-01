@@ -4,7 +4,7 @@ import * as C from "../content";
 import { Form } from "../forms";
 import { socials } from "../layout";
 import { Badge, tone } from "../icons";
-import { A, Empty, PageHead, Section } from "../ui";
+import { A, Empty, PageHead, Section, useHref } from "../ui";
 import Home, { Faqs, ProcessSteps, ProductPicker, Reasons, TechRows } from "./home";
 
 export type Page = { path: string; title: string; description: string; body: ReactNode };
@@ -30,6 +30,7 @@ function Bullets({ items }: { items: string[] }) {
 }
 
 function About() {
+  const href = useHref();
   const a = C.about;
   const groups = ["Director", "Leadership", "Team"] as const;
   const headings = { Director: "Directors", Leadership: "Leadership team", Team: "Our team" };
@@ -37,11 +38,14 @@ function About() {
     <>
       <PageHead title="About Us" intro={a.overview} />
       <Section title="Company profile">
-        <dl className="max-w-3xl border-b border-line">
-          {[["Name", config.name], ["Tagline", config.tagline], ["What we do", "Software development, websites, mobile apps, data and AI, business products and support"], ["Products", C.products.map((p) => p.name).join(", ")]].map(([k, v]) => (
-            <div key={k} className="grid gap-1 border-t border-line py-4 sm:grid-cols-[12rem_1fr]"><dt className="font-semibold">{k}</dt><dd className="text-soft">{v}</dd></div>
-          ))}
-        </dl>
+        <div className="grid items-center gap-8 lg:grid-cols-[1.3fr_1fr]">
+          <dl className="border-b border-line">
+            {[["Name", config.name], ["Tagline", config.tagline], ["What we do", "Software development, websites, mobile apps, data and AI, business products and support"], ["Products", C.products.map((p) => p.name).join(", ")]].map(([k, v]) => (
+              <div key={k} className="grid gap-1 border-t border-line py-4 sm:grid-cols-[12rem_1fr]"><dt className="font-semibold">{k}</dt><dd className="text-soft">{v}</dd></div>
+            ))}
+          </dl>
+          <img src={href("assets/Our_Team.jpg")} alt="A team collaborating in an office" loading="lazy" className="team-photo" />
+        </div>
       </Section>
       {(a.story || a.whyWeStarted) && (
         <Section title="Our story">
@@ -65,7 +69,7 @@ function About() {
         return people.length > 0 && (
           <Section key={g} title={headings[g]}>
             <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {people.map((m) => <li key={m.name}>{m.photo && <img src={m.photo} alt="" loading="lazy" className="notch mb-4 aspect-square w-full object-cover" />}<h3 className="h3">{m.name}</h3><p className="font-semibold text-accent">{m.role}</p><p className="mt-2 text-soft">{m.bio}</p></li>)}
+              {people.map((m) => <li key={m.name}>{m.photo && <img src={m.photo} alt="" loading="lazy" className="notch mb-4 h-auto w-full" />}<h3 className="h3">{m.name}</h3><p className="font-semibold text-accent">{m.role}</p><p className="mt-2 text-soft">{m.bio}</p></li>)}
             </ul>
           </Section>
         );
@@ -79,11 +83,13 @@ function About() {
 }
 
 function Services() {
+  const href = useHref();
   return (
     <>
       <PageHead title="Services" intro="Eighteen services across software, apps, data, business systems and support." />
       {C.serviceGroups.map((g, n) => (
         <Section key={g.title} title={g.title} intro={g.intro} tone={n % 2 ? "mist" : undefined}>
+          <img src={href(`assets/${g.image}`)} alt={g.imageAlt} loading="lazy" className="service-category-art" />
           <ul className="grid gap-5 md:grid-cols-2">
             {g.items.map((s, i) => (
               <li key={s.slug} className={`card linked ${tone(n + i)}`} data-reveal="" data-tilt="">
@@ -120,16 +126,50 @@ function ServicePage({ s }: { s: C.Service }) {
 }
 
 function ProductPage({ p }: { p: C.Product }) {
+  const href = useHref();
   return (
     <>
       <PageHead title={p.name} intro={`${p.kind}. ${p.summary}`} trail={[["Products", "products"]]}>
         <A to={`products/${p.slug}#demo`} className="btn btn-primary">Request a demo</A>
         <A to={`quote?service=${encodeURIComponent(p.name)}`} className="btn btn-quiet">Get a quote</A>
       </PageHead>
-      <Section title="What it covers"><Bullets items={p.features} /></Section>
+      <Section title="What it covers">
+        <div className="grid items-center gap-8 lg:grid-cols-2">
+          <img src={href(`assets/${p.image}`)} alt={p.imageAlt} loading="lazy" className={`product-detail-art ${p.slug === "newbric" ? "product-art-logo" : ""}`} />
+          <Bullets items={p.features} />
+        </div>
+      </Section>
       <Section id="demo" title={`See ${p.name} in a demo`} intro="Tell us a little about your business and when suits you." tone="mist">
         <div className="max-w-3xl"><Form kind="demo" preset={{ product: p.name }} /></div>
       </Section>
+    </>
+  );
+}
+
+function IndustriesPage() {
+  const href = useHref();
+  return (
+    <>
+      <PageHead title="Industries" intro="Different work needs different software. Here is where we focus." />
+      <div className="wrap py-14">
+        {C.industries.map((i, n) => (
+          <section key={i.name} id={anchor(i.name)} className={`card mb-5 grid items-center gap-6 md:grid-cols-[1fr_1.4fr] ${tone(n)}`} data-reveal="">
+            <div>
+              <img src={href(`assets/${i.image}`)} alt={i.imageAlt} loading="lazy" className="industry-image" />
+              <Badge name={i.name} />
+              <h2 className="h3 mt-4">{i.name}</h2>
+            </div>
+            <div>
+              <p className="text-lg">{i.text}</p>
+              <ul className="mt-4 flex flex-wrap gap-x-6">
+                {i.product && <li><A to={`products/${C.slug(i.product)}`} className="link inline-block py-2 font-semibold underline">{i.product}</A></li>}
+                {i.services.map((s) => <li key={s}><A to={`services/${C.slug(s)}`} className="link inline-block py-2 underline">{s}</A></li>)}
+              </ul>
+            </div>
+          </section>
+        ))}
+      </div>
+      <Cta />
     </>
   );
 }
@@ -276,26 +316,7 @@ export const pages: Page[] = [
     </>
   ) },
   ...C.products.map((p) => ({ path: `products/${p.slug}`, title: `${p.name}: ${p.kind}`, description: p.summary, body: <ProductPage p={p} /> })),
-  { path: "industries", title: "Industries We Serve", description: "Software for hospitality, healthcare, real estate, education, retail, manufacturing and more.", body: (
-    <>
-      <PageHead title="Industries" intro="Different work needs different software. Here is where we focus." />
-      <div className="wrap py-14">
-        {C.industries.map((i, n) => (
-          <section key={i.name} id={anchor(i.name)} className={`card mb-5 grid gap-4 md:grid-cols-[1fr_1.4fr] ${tone(n)}`} data-reveal="">
-            <div><Badge name={i.name} /><h2 className="h3 mt-4">{i.name}</h2></div>
-            <div>
-              <p className="text-lg">{i.text}</p>
-              <ul className="mt-4 flex flex-wrap gap-x-6">
-                {i.product && <li><A to={`products/${C.slug(i.product)}`} className="link inline-block py-2 font-semibold underline">{i.product}</A></li>}
-                {i.services.map((s) => <li key={s}><A to={`services/${C.slug(s)}`} className="link inline-block py-2 underline">{s}</A></li>)}
-              </ul>
-            </div>
-          </section>
-        ))}
-      </div>
-      <Cta />
-    </>
-  ) },
+  { path: "industries", title: "Industries We Serve", description: "Software for hospitality, healthcare, real estate, education, retail, manufacturing and more.", body: <IndustriesPage /> },
   { path: "portfolio", title: "Portfolio", description: "AIVENSYS projects and case studies.", body: <Portfolio /> },
   { path: "technologies", title: "Technologies", description: "The web, mobile, database, cloud and AI technologies we work with.", body: (
     <><PageHead title="Technologies" intro="We choose tools that suit the job and can be maintained for years." /><Section title="Our technology stack"><TechRows /></Section><Section title="Why choose AIVENSYS?" tone="mist"><Reasons /></Section><Cta /></>

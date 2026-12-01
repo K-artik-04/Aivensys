@@ -2,13 +2,14 @@ import type { CSSProperties } from "react";
 import { about, achievements, clientLogos, faqs, industries, process_, products, projects, reasons, serviceGroups, services, techStack, testimonials } from "../content";
 import { Form } from "../forms";
 import { Badge, Icon, tone } from "../icons";
-import { A, Facets, Section } from "../ui";
+import { A, Facets, Section, useHref } from "../ui";
 
 /** Blue, orange, magenta, cyan and violet, in the order of the products. */
 const productTone = [4, 0, 3, 1, 2];
 const at = (i: number) => ({ "--i": i }) as CSSProperties;
 
 export function ProductPicker() {
+  const href = useHref();
   return (
     <div className="picker notch border border-line bg-surface" data-tabs>
       <div role="tablist" aria-label="Choose what you run" className="picker-tabs">
@@ -21,6 +22,7 @@ export function ProductPicker() {
       {products.map((p, i) => (
         <div key={p.slug} role="tabpanel" id={`panel-${p.slug}`} aria-labelledby={`tab-${p.slug}`} className={`picker-panel ${tone(productTone[i])}`} data-hidden={i === 0 ? undefined : ""}>
           <div>
+            <img src={href(`assets/${p.image}`)} alt={p.imageAlt} loading={i === 0 ? "eager" : "lazy"} className={`product-art ${p.slug === "newbric" ? "product-art-logo" : ""}`} />
             <Badge name={p.name} large />
             <h3 className="mt-5 font-display text-4xl font-semibold sm:text-5xl">{p.name}</h3>
             <p className="tone-text mt-2 text-lg font-bold">{p.kind}</p>
@@ -122,6 +124,7 @@ export function Faqs() {
 }
 
 export default function Home() {
+  const href = useHref();
   const floats = ["Web Application Development", "Android App Development", "AI & Machine Learning", "Cloud Solutions"];
   return (
     <>
@@ -159,13 +162,14 @@ export default function Home() {
 
       <section className="welcome on-dark py-16 text-band-ink sm:py-24">
         <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
-        <div className="wrap relative grid gap-8 lg:grid-cols-[1fr_1.5fr]" data-reveal="">
+        <div className="wrap relative grid items-center gap-8 lg:grid-cols-[.8fr_1.2fr_1fr]" data-reveal="">
           <h2 className="h2">Welcome to AIVENSYS</h2>
           <div>
             <p className="text-xl leading-relaxed sm:text-2xl">{about.overview}</p>
             <p className="mt-4 max-w-2xl text-band-soft">Whether you need one website or a system that runs your whole operation, we start by understanding the work, then design, build and look after it with you.</p>
             <A to="about" className="btn btn-on-dark mt-7">More about us</A>
           </div>
+          <img src={href("assets/Home_Hero.jpg")} alt="Software developers collaborating around computers" loading="lazy" className="welcome-photo" />
         </div>
       </section>
 
@@ -174,6 +178,7 @@ export default function Home() {
           {serviceGroups.map((g, i) => (
             <div key={g.title} className={`card group-card ${tone([0, 3, 2, 4, 1][i])} ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"} ${i === 4 ? "md:col-span-2" : ""}`} data-reveal="" data-tilt="" style={at(i % 3)}>
               <h3 className="h3 tone-text">{g.title}</h3><p className="mt-2 text-soft">{g.intro}</p>
+              <img src={href(`assets/${g.image}`)} alt={g.imageAlt} loading="lazy" className="service-art" />
               <ul className="mt-4">
                 {g.items.map((s) => <li key={s.slug}><A to={`services/${s.slug}`} className="service-link"><Badge name={s.name} />{s.name}</A></li>)}
               </ul>

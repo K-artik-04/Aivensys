@@ -16,6 +16,14 @@ To put it online, upload the contents of `dist/` to any static host (Netlify, Ve
 Cloudflare Pages, AWS S3 + CloudFront, cPanel). Turn on HTTPS, and set `404.html` as the
 error page. `dist/` in this download is already built with placeholder settings.
 
+## Git pushes to Vercel
+
+Edit the source in `src/` (and images in `static/assets/`), not the generated HTML in `dist/`.
+The `dist/` directory is ignored by Git and recreated by `npm run build`. `vercel.json` runs
+that build and deploys its output. Connect this GitHub repository to Vercel, make sure the
+branch you push to matches Vercel's Production Branch, then check the deployment's build logs.
+Changes pushed to another branch create a Preview deployment instead of updating production.
+
 ## Before launch
 
 1. In `src/config.ts` set your domain (`siteUrl`, currently `https://www.example.com`),

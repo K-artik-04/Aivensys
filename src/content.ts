@@ -7,10 +7,12 @@ export const slug = (s: string) =>
 export type Service = { name: string; slug: string; summary: string; includes: string[] };
 const s = (name: string, summary: string, includes: string[]): Service => ({ name, slug: slug(name), summary, includes });
 
-export const serviceGroups: { title: string; intro: string; items: Service[] }[] = [
+export const serviceGroups: { title: string; intro: string; image: string; imageAlt: string; items: Service[] }[] = [
   {
     title: "Software and platforms",
     intro: "Systems shaped around the way your business works.",
+    image: "CRM_ERP.jpg",
+    imageAlt: "Business software and connected systems",
     items: [
       s("Custom Software Development", "Software designed around your own processes when off-the-shelf tools do not fit.", ["Workflow study and written scope", "Application and database design", "Reports and user roles", "Training and handover"]),
       s("Web Application Development", "Browser-based applications your team and customers can use from anywhere.", ["Dashboards and portals", "Secure sign-in and permissions", "Third-party integrations", "Hosting and deployment setup"]),
@@ -21,6 +23,8 @@ export const serviceGroups: { title: string; intro: string; items: Service[] }[]
   {
     title: "Websites, apps and design",
     intro: "What your customers see and touch, on every screen size.",
+    image: "UI_UX.jpg",
+    imageAlt: "User interface and experience design",
     items: [
       s("Website Development", "Fast, mobile-friendly websites that are easy to find and easy to update.", ["Responsive page design", "Search engine basics", "Enquiry forms", "Analytics setup"]),
       s("Android App Development", "Android apps for your customers or field staff, ready for Google Play.", ["App design and prototype", "Development and device testing", "Notifications", "Play Store submission support"]),
@@ -31,6 +35,8 @@ export const serviceGroups: { title: string; intro: string; items: Service[] }[]
   {
     title: "Data and AI",
     intro: "Turn the records you already keep into answers.",
+    image: "Ai_Analysis.jpg",
+    imageAlt: "Artificial intelligence and data analysis",
     items: [
       s("AI & Machine Learning", "Practical AI features such as prediction, classification and assistants.", ["Use-case and data review", "Proof of concept", "Model integration", "Monitoring and improvement"]),
       s("Data Analytics", "Clean, combine and study your data to see what is changing and why.", ["Data audit and cleaning", "Analysis and findings", "Automated data pipelines", "Plain-language reporting"]),
@@ -40,6 +46,8 @@ export const serviceGroups: { title: string; intro: string; items: Service[] }[]
   {
     title: "Business systems",
     intro: "Run operations, sales and people from connected tools.",
+    image: "business-systems.svg",
+    imageAlt: "Integrated ERP and CRM business systems dashboard",
     items: [
       s("ERP Development", "One system for purchasing, stock, production, accounts and more.", ["Process mapping", "Modules built in stages", "Data migration", "Role-based access"]),
       s("CRM Development", "Track every lead, follow-up and customer conversation.", ["Lead capture and pipeline", "Follow-up reminders", "Sales reports", "Email and messaging integration"]),
@@ -50,6 +58,8 @@ export const serviceGroups: { title: string; intro: string; items: Service[] }[]
   {
     title: "Cloud and ongoing care",
     intro: "Keep what you run secure, available and up to date.",
+    image: "Cloud.jpg",
+    imageAlt: "Cloud infrastructure and services",
     items: [
       s("Cloud Solutions", "Plan, move and manage applications on cloud infrastructure.", ["Architecture planning", "Migration", "Backups and recovery", "Cost and performance review"]),
       s("Software Maintenance", "Fixes, updates and improvements after your software goes live.", ["Bug fixes", "Security updates", "Performance tuning", "Small enhancements"]),
@@ -60,29 +70,29 @@ export const serviceGroups: { title: string; intro: string; items: Service[] }[]
 export const services = serviceGroups.flatMap((g) => g.items);
 
 /* ---------- Products ---------- */
-export type Product = { name: string; slug: string; kind: string; runs: string; summary: string; features: string[] };
-const p = (name: string, kind: string, runs: string, summary: string, features: string[]): Product => ({ name, slug: slug(name), kind, runs, summary, features });
+export type Product = { name: string; slug: string; kind: string; runs: string; summary: string; features: string[]; image: string; imageAlt: string };
+const p = (name: string, kind: string, runs: string, summary: string, features: string[], image: string, imageAlt: string): Product => ({ name, slug: slug(name), kind, runs, summary, features, image, imageAlt });
 
 export const products: Product[] = [
-  p("Restrosoft", "Restaurant management", "A restaurant", "Take orders, send them to the kitchen, bill guests and keep stock in step.", ["POS and billing", "KOT and kitchen", "Inventory", "Table and QR management", "Sales reports"]),
-  p("Newbric", "Society and property management", "A housing society", "Manage residents, properties, maintenance bills and complaints in one place.", ["Society management", "Property management", "Maintenance billing", "Resident management", "Complaint management"]),
-  p("Solansuite", "Salon and spa management", "A salon or spa", "Book appointments, look after customers, bill services and organise staff.", ["Salon management", "Appointment booking", "Customer management", "Billing", "Staff management"]),
-  p("Medidesk", "Hospital management", "A hospital", "Keep patient records, doctor schedules, appointments and billing together.", ["Hospital management", "Patient records", "Doctor management", "Appointments", "Billing"]),
-  p("HR Portal", "HR and employee management", "A team of employees", "Handle attendance, leave, payroll and HR reports for your people.", ["Employee management", "Attendance", "Payroll", "Leave management", "HR reports"]),
+  p("Restrosoft", "Restaurant management", "A restaurant", "Take orders, send them to the kitchen, bill guests and keep stock in step.", ["POS and billing", "KOT and kitchen", "Inventory", "Table and QR management", "Sales reports"], "Restro.jpg", "Restaurant software for orders and billing"),
+  p("Newbric", "Society and property management", "A housing society", "Manage residents, properties, maintenance bills and complaints in one place.", ["Society management", "Property management", "Maintenance billing", "Resident management", "Complaint management"], "Newbic.png", "Newbric society management product"),
+  p("Solansuite", "Salon and spa management", "A salon or spa", "Book appointments, look after customers, bill services and organise staff.", ["Salon management", "Appointment booking", "Customer management", "Billing", "Staff management"], "Salonsuite.jpg", "Salon and spa management software"),
+  p("Medidesk", "Hospital management", "A hospital", "Keep patient records, doctor schedules, appointments and billing together.", ["Hospital management", "Patient records", "Doctor management", "Appointments", "Billing"], "medidesk.jpg", "Hospital management software"),
+  p("HR Portal", "HR and employee management", "A team of employees", "Handle attendance, leave, payroll and HR reports for your people.", ["Employee management", "Attendance", "Payroll", "Leave management", "HR reports"], "HR_portal.jpg", "Employee and HR management portal"),
 ];
 
 /* ---------- Industries ---------- */
-export const industries: { name: string; text: string; product?: string; services: string[] }[] = [
-  { name: "Restaurant & Hospitality", text: "Ordering, billing, kitchen flow and guest experience.", product: "Restrosoft", services: ["Website Development", "Android App Development"] },
-  { name: "Healthcare & Hospitals", text: "Patient records, appointments and billing handled with care.", product: "Medidesk", services: ["Custom Software Development", "Cloud Solutions"] },
-  { name: "Real Estate", text: "Property records, enquiries and follow-ups.", product: "Newbric", services: ["CRM Development", "Website Development"] },
-  { name: "Housing Societies", text: "Resident services, maintenance billing and complaints.", product: "Newbric", services: ["Web Application Development", "Android App Development"] },
-  { name: "Education & Coaching", text: "Admissions, class schedules, fees and student portals.", services: ["Web Application Development", "CRM Development"] },
-  { name: "Salon & Spa", text: "Bookings, repeat customers, billing and staff schedules.", product: "Solansuite", services: ["Website Development", "iOS App Development"] },
-  { name: "Retail & E-commerce", text: "Online selling, stock and order management.", services: ["E-commerce Development", "Data Analytics"] },
-  { name: "Manufacturing", text: "Purchasing, production, inventory and reporting.", services: ["ERP Development", "Business Intelligence"] },
-  { name: "Corporate & Enterprises", text: "Connected internal systems with controlled access.", product: "HR Portal", services: ["Digital Transformation", "API Development & Integration"] },
-  { name: "Small & Medium Businesses", text: "Right-sized tools that can grow with you.", product: "HR Portal", services: ["Custom Software Development", "Technical Support"] },
+export const industries: { name: string; text: string; product?: string; services: string[]; image: string; imageAlt: string }[] = [
+  { name: "Restaurant & Hospitality", text: "Ordering, billing, kitchen flow and guest experience.", product: "Restrosoft", services: ["Website Development", "Android App Development"], image: "Restro.jpg", imageAlt: "Restaurant point-of-sale and hospitality operations" },
+  { name: "Healthcare & Hospitals", text: "Patient records, appointments and billing handled with care.", product: "Medidesk", services: ["Custom Software Development", "Cloud Solutions"], image: "medidesk.jpg", imageAlt: "Healthcare staff using a hospital management system" },
+  { name: "Real Estate", text: "Property records, enquiries and follow-ups.", product: "Newbric", services: ["CRM Development", "Website Development"], image: "Newbic.png", imageAlt: "Property manager reviewing buildings and property records" },
+  { name: "Housing Societies", text: "Resident services, maintenance billing and complaints.", product: "Newbric", services: ["Web Application Development", "Android App Development"], image: "housing-society.svg", imageAlt: "Apartment community with resident services and maintenance management" },
+  { name: "Education & Coaching", text: "Admissions, class schedules, fees and student portals.", services: ["Web Application Development", "CRM Development"], image: "UI_UX.jpg", imageAlt: "Digital interface design for online learning and student portals" },
+  { name: "Salon & Spa", text: "Bookings, repeat customers, billing and staff schedules.", product: "Solansuite", services: ["Website Development", "iOS App Development"], image: "Salonsuite.jpg", imageAlt: "Salon and spa booking and customer management" },
+  { name: "Retail & E-commerce", text: "Online selling, stock and order management.", services: ["E-commerce Development", "Data Analytics"], image: "CRM_ERP.jpg", imageAlt: "Retail sales and inventory management on a business system" },
+  { name: "Manufacturing", text: "Purchasing, production, inventory and reporting.", services: ["ERP Development", "Business Intelligence"], image: "Manufacturing.jpg", imageAlt: "Manufacturing floor and production operations" },
+  { name: "Corporate & Enterprises", text: "Connected internal systems with controlled access.", product: "HR Portal", services: ["Digital Transformation", "API Development & Integration"], image: "Cloud.jpg", imageAlt: "Enterprise cloud infrastructure and connected systems" },
+  { name: "Small & Medium Businesses", text: "Right-sized tools that can grow with you.", product: "HR Portal", services: ["Custom Software Development", "Technical Support"], image: "Our_Team.jpg", imageAlt: "Small business team collaborating at work" },
 ];
 
 /* ---------- Technology, process, reasons ---------- */

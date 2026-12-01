@@ -95,10 +95,10 @@
   .hero { position: relative; overflow: hidden; background: var(--bg); }
   .particles { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .55; }
   .stage { position: relative; width: min(100%, 27rem); margin-inline: auto; aspect-ratio: 1; display: grid; place-items: center; translate: calc(var(--px, 0) * -22px) calc(var(--py, 0) * -22px); transition: translate .3s ease-out; }
-  .stage-mark { position: relative; width: 72%; filter: drop-shadow(0 22px 28px #3a0f9a40); }
-  .orbit { position: absolute; inset: 3%; border-radius: 50%; border: 2px dashed #6a14b855; }
+  .stage-mark { position: relative; z-index: 3; width: 72%; filter: drop-shadow(0 22px 28px #3a0f9a40); }
+  .orbit { position: absolute; z-index: 2; inset: 3%; border-radius: 50%; border: 2px dashed #6a14b855; }
   .orbit-2 { inset: 13%; border-style: solid; border-color: transparent; background: conic-gradient(from 0deg, #00b4f5, #6a14b8, #e0059f, #ff7a00, #00b4f5) border-box; mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); mask-composite: exclude; opacity: .35; }
-  .bubble { position: absolute; display: grid; place-items: center; width: 3.75rem; height: 3.75rem; border-radius: 1.1rem; color: #fff; background: linear-gradient(135deg, var(--a), var(--b)); box-shadow: 0 10px 25px #1b0f6b45; }
+  .bubble { position: absolute; z-index: 3; display: grid; place-items: center; width: 3.75rem; height: 3.75rem; border-radius: 1.1rem; color: #fff; background: linear-gradient(135deg, var(--a), var(--b)); box-shadow: 0 10px 25px #1b0f6b45; }
   .bubble-0 { top: 8%; left: 6%; } .bubble-1 { top: 16%; right: 0; } .bubble-2 { bottom: 5%; right: 12%; } .bubble-3 { bottom: 17%; left: 0; }
 
   .rotator { display: inline-grid; vertical-align: bottom; overflow: hidden; }
@@ -121,6 +121,7 @@
   /* Deep colour bands */
   .welcome { position: relative; background: linear-gradient(120deg, #071049 0%, #1d0d70 45%, #4a0b78 75%, #6d0a5c 100%); }
   .welcome .aurora { --o: .28; }
+  .welcome-photo { display: block; width: 100%; height: auto; border: 1px solid #ffffff55; border-radius: 1rem; box-shadow: 0 16px 36px #0004; }
   .page-head { position: relative; overflow: hidden; color: #fff; background: linear-gradient(115deg, #071049 0%, #14187a 40%, #4a0e8c 72%, #8a0a6c 100%); }
   .page-head .aurora { --o: .3; }
   .page-mark { position: absolute; right: max(2rem, calc(50% - 36rem)); top: 50%; translate: 0 -50%; width: 15rem; display: none; filter: drop-shadow(0 18px 30px #0008); }
@@ -151,6 +152,7 @@
   .tile:hover::before, .tile:focus-visible::before { opacity: 1; }
   .tile-text { color: var(--soft); }
   .tile:hover .tile-text, .tile:focus-visible .tile-text { color: #fff; }
+  .industry-image { display: block; width: 100%; height: auto; margin-bottom: 1.25rem; border-radius: .9rem; box-shadow: 0 10px 24px #0a1a521a; }
 
   /* A slanted facet, the shape the logo is made of. */
   .facet-item { position: relative; padding-left: 2.75rem !important; }
@@ -212,6 +214,12 @@
   .picker-tab[aria-selected="true"] { background: linear-gradient(135deg, var(--a), var(--b)); color: #fff; box-shadow: 0 8px 18px color-mix(in srgb, var(--glow) 40%, transparent); }
   .picker-panel { display: grid; gap: 2rem; padding: 1.5rem; background: radial-gradient(40rem circle at 100% 0, color-mix(in srgb, var(--glow) 18%, transparent), transparent 70%); }
   .picker-panel[data-hidden] { display: none; }
+  .product-art { display: block; width: 100%; height: auto; margin-bottom: 1.5rem; border-radius: .9rem; }
+  .product-art-logo { background: #fff; object-fit: contain; padding: 1rem; }
+  .product-detail-art { display: block; width: 100%; height: auto; border-radius: 1rem; box-shadow: 0 12px 30px #0a1a521a; }
+  .team-photo { display: block; width: 100%; height: auto; border-radius: 1rem; box-shadow: 0 12px 30px #0a1a521a; }
+  .service-art { display: block; width: 100%; height: auto; margin-top: 1rem; border-radius: .8rem; }
+  .service-category-art { display: block; width: 100%; height: auto; margin-bottom: 2rem; border-radius: 1rem; }
   @media (min-width: 48rem) { .picker-panel { grid-template-columns: 1.2fr 1fr; padding: 3rem; gap: 4rem; } }
   html:not(.js) .picker-tabs { display: none; }
   html:not(.js) .picker-panel[data-hidden] { display: grid; }
