@@ -59,7 +59,7 @@ $$("[data-tabs]").forEach((box) => {
 
 /* Forms */
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
-const MAX_FILE = 5 * 1024 * 1024;
+const MAX_FILE = 3 * 1024 * 1024;
 
 function problem(el: Control): string {
   const label = el.labels?.[0]?.textContent?.replace("(optional)", "").trim() ?? "This field";
@@ -74,7 +74,7 @@ function problem(el: Control): string {
   if (el instanceof HTMLInputElement && el.type === "file" && el.files?.[0]) {
     const f = el.files[0];
     if (!/\.(pdf|docx?)$/i.test(f.name)) return "Attach a PDF or Word file.";
-    if (f.size > MAX_FILE) return "This file is over 5 MB. Attach a smaller one.";
+    if (f.size > MAX_FILE) return "This file is over 3 MB. Attach a smaller one.";
   }
   return "";
 }
@@ -117,12 +117,7 @@ $$<HTMLFormElement>("form[data-form]").forEach((form) => {
     const websiteUrl = data.get("website_url");
     data.delete("website_url");
     data.set("_subject", form.dataset.subject!);
-    const endpoint = form.dataset.endpoint || (
-      form.dataset.form === "quote" || form.dataset.form === "consultation"
-        || form.dataset.form === "contact"
-        ? "/api/submissions"
-        : ""
-    );
+    const endpoint = form.dataset.endpoint || "/api/submissions";
 
     if (!endpoint) {
       say("warn", "Nothing was sent: this form is not connected yet.");
@@ -149,12 +144,18 @@ $$<HTMLFormElement>("form[data-form]").forEach((form) => {
       const headers: Record<string, string> = { Accept: "application/json" };
       let body: BodyInit = data;
       if (endpoint === "/api/submissions") {
-        const fields = Object.fromEntries([...data.entries()].filter((entry): entry is [string, string] => typeof entry[1] === "string"));
-        fields.kind = form.dataset.form!;
-        fields.website_url = typeof websiteUrl === "string" ? websiteUrl : "";
-        delete fields._subject;
-        body = JSON.stringify(fields);
-        headers["Content-Type"] = "application/json";
+        if (form.dataset.form === "career") {
+          data.set("website_url", typeof websiteUrl === "string" ? websiteUrl : "");
+          data.delete("_subject");
+          body = data;
+        } else {
+          const fields = Object.fromEntries([...data.entries()].filter((entry): entry is [string, string] => typeof entry[1] === "string"));
+          fields.kind = form.dataset.form!;
+          fields.website_url = typeof websiteUrl === "string" ? websiteUrl : "";
+          delete fields._subject;
+          body = JSON.stringify(fields);
+          headers["Content-Type"] = "application/json";
+        }
       }
       const res = await fetch(endpoint, { method: "POST", body, headers });
       if (!res.ok) {
@@ -173,7 +174,9 @@ $$<HTMLFormElement>("form[data-form]").forEach((form) => {
       const delivered = result?.channels;
       if (delivered?.whatsapp && delivered.email) say("ok", "Sent. We have received your details by WhatsApp and email.");
       else if (delivered?.whatsapp) say("ok", "Sent by WhatsApp. Email delivery did not succeed.");
-      else if (delivered?.email) say("ok", "Sent by email. WhatsApp delivery did not succeed.");
+      else if (delivered?.email) say("ok", delivered.whatsapp === undefined
+        ? "Sent by email. We have received your details."
+        : "Sent by email. WhatsApp delivery did not succeed.");
       else say("ok", "Sent. We have received your details.");
     } catch (error) {
       say("warn", error instanceof Error ? error.message : "Your details were not sent. Check your connection and try again.");

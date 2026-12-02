@@ -30,8 +30,7 @@ export const config = {
   },
 
   /**
-   * Optional external endpoint for forms other than contact, quote and consultation.
-   * Those forms use the Vercel API at /api/submissions by default.
+   * Optional external endpoint for all forms. The site uses its API at /api/submissions by default.
    */
   formEndpoint: "",
 

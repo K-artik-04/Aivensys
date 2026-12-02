@@ -12,6 +12,16 @@ Needs Node.js 20 or newer.
     npm run build       # creates dist/
     npm run preview     # http://localhost:4173
 
+To test form email locally before deployment:
+
+1. Copy `.env.example` to `.env.local` and add your Resend API key. The example sender
+   (`onboarding@resend.dev`) is for testing to the Resend account owner; use a verified sender
+   address for production. `FORM_TO_EMAIL` is optional and defaults to the contact email in
+   `src/config.ts`.
+2. Run `npm run dev` and open http://localhost:4174. This builds the site and serves the real
+   `/api/submissions` handler locally. Submitting a form sends a real email through Resend; use
+   your own test details and check the inbox configured above. `.env.local` is ignored by Git.
+
 To put it online, upload the contents of `dist/` to any static host (Netlify, Vercel,
 Cloudflare Pages, AWS S3 + CloudFront, cPanel). Turn on HTTPS, and set `404.html` as the
 error page. `dist/` in this download is already built with placeholder settings.
@@ -28,17 +38,20 @@ Changes pushed to another branch create a Preview deployment instead of updating
 
 1. In `src/config.ts` set your domain (`siteUrl`, currently `https://www.example.com`),
    address, phone, email, WhatsApp number, map search and social links.
-2. Contact, quote and consultation forms use the Vercel function at `/api/submissions`. Configure
-   these Vercel environment variables before deployment:
-   - `RESEND_API_KEY`, `FORM_FROM_EMAIL` (a sender address verified with Resend) and
-     `FORM_TO_EMAIL` (the inbox that receives submissions) for email notifications.
+2. All five forms (contact, quote, consultation, product demo and career application) use the
+   Vercel function at `/api/submissions` by default. Career applications include the résumé
+   attachment (PDF or Word, up to 3 MB). Configure these Vercel environment variables before
+   deployment:
+   - `RESEND_API_KEY` and `FORM_FROM_EMAIL` (a sender address verified with Resend) for email
+     notifications. `FORM_TO_EMAIL` is optional; when omitted, submissions go to the contact
+     email in `src/config.ts`.
    - `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION` and
      `WHATSAPP_TEMPLATE_NAME` for WhatsApp Cloud API notifications. `WHATSAPP_TEMPLATE_LANGUAGE`
      is optional and defaults to `en`. The approved WhatsApp template must have one body
-     placeholder (`{{1}}`) to receive the submission summary.
+     placeholder (`{{1}}`) to receive contact, quote and consultation summaries.
    Keep API tokens in Vercel environment variables, never in `src/config.ts`. WhatsApp
-   notifications require an approved template. `formEndpoint` remains an optional external
-   endpoint for the other forms; the site itself has a hidden-field spam trap.
+   notifications require an approved template. `formEndpoint` can override the default endpoint
+   for all forms; the site itself has a hidden-field spam trap.
 3. In `src/content.ts` review all wording. In particular:
    - Vision, mission, values, goals, culture, FAQs and service descriptions are drafts.
    - Confirm claims such as "Experienced development team", "Affordable pricing" and

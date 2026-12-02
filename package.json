@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "build": "tsx scripts/build.tsx",
-    "preview": "node scripts/serve.mjs"
+    "preview": "node scripts/serve.mjs",
+    "dev": "npm run build && tsx scripts/dev.ts",
+    "test": "tsx --test tests/submissions.test.ts"
   },
   "devDependencies": {
     "@types/node": "^22",

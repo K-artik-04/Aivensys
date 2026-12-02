@@ -56,7 +56,7 @@ export const forms = {
       { name: "applying_for", label: "Applying for", type: "select", required: true, options: ["Job", "Internship"] },
       { name: "role", label: "Role you are interested in", required: true },
       { name: "experience", label: "Experience", type: "select", required: true, options: ["Student or fresher", "Under 2 years", "2 to 5 years", "More than 5 years"] },
-      { name: "resume", label: "Résumé", type: "file", required: true, wide: true, hint: "PDF or Word file, up to 5 MB." },
+      { name: "resume", label: "Résumé", type: "file", required: true, wide: true, hint: "PDF or Word file, up to 3 MB." },
       { name: "message", label: "Tell us about your work", type: "textarea", wide: true },
     ] as Field[],
   },
@@ -64,11 +64,7 @@ export const forms = {
 
 export function Form({ kind, preset, heading }: { kind: keyof typeof forms; preset?: Record<string, string>; heading?: ReactNode }) {
   const form = forms[kind];
-  const endpoint = config.formEndpoint || (
-    kind === "contact" || kind === "quote" || kind === "consultation"
-      ? "/api/submissions"
-      : ""
-  );
+  const endpoint = config.formEndpoint || "/api/submissions";
   const id = (n: string) => `${kind}-${n}`;
   return (
     <form className="notch border border-line bg-surface p-6 text-ink sm:p-8" data-form={kind} data-subject={form.subject} data-endpoint={endpoint} data-email={config.contact.email} action={config.formEndpoint || undefined} method="post" encType="multipart/form-data">
